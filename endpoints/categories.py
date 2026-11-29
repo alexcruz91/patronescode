@@ -1,66 +1,44 @@
 from flask_restful import Resource, reqparse
 
+from repositories import CategoryRepository
 from utils.auth_decorators import token_required
-from utils.database_connection import DatabaseConnection
+
+category_parser = reqparse.RequestParser()
+category_parser.add_argument('name', type=str, required=True, help='Name of the category')
 
 
 class CategoriesResource(Resource):
-    # Decorator: la autenticación se aplica a todos los métodos del recurso.
-    method_decorators = [token_required]
+    method_decorators = [token_required]          # Decorator (versión 2)
 
-    def __init__(self):
-        self.db = DatabaseConnection.get_instance()
-        self.categories_data = self.db.get_categories()
-        self.parser = reqparse.RequestParser()
+    def __init__(self, repository=None):
+        self.categories = repository or CategoryRepository()   # Repository (versión 3)
 
     def get(self, category_id=None):
         if category_id is not None:
-            category = next((p for p in self.categories_data if p['id'] == category_id), None)
-            if category is not None:
-                return category
-            else:
+            category = self.categories.find_by_id(category_id)
+            if category is None:
                 return {'message': 'Category not found'}, 404
-
-        return self.categories_data
+            return category, 200
+        return self.categories.list_all(), 200
 
     def post(self):
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
-
-        args = self.parser.parse_args()
-        print("*****", args)
-        new_category_name = args['name']
-        if not new_category_name:
+        name = (category_parser.parse_args()['name'] or '').strip()
+        if not name:
             return {'message': 'Category name is required'}, 400
 
-        categories = self.categories_data
-        if new_category_name in categories:
-            return {'message': 'Category already exists'}, 400
+        # Antes se comparaba un texto contra una lista de diccionarios,
+        # por lo que nunca detectaba duplicados.
+        if self.categories.exists_by_name(name):
+            return {'message': 'Category already exists'}, 409
 
-        new_category = {
-            'id': len(self.categories_data) + 1,
-            'name': new_category_name
-        }
-
-        self.db.add_category(new_category)
-
-        return {'message': 'Category added successfully'}, 201
+        new_category = self.categories.create(name)
+        return {'message': 'Category added successfully', 'category': new_category}, 201
 
     def delete(self):
-        args = self.parser.parse_args()
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
-        args = self.parser.parse_args()
-        category_name = args['name']
-
-        if not category_name:
+        name = (category_parser.parse_args()['name'] or '').strip()
+        if not name:
             return {'message': 'Category name is required'}, 400
 
-        category_to_remove = next((cat for cat in self.categories_data if cat["name"] == category_name), None)
-
-        if category_to_remove is None:
+        if self.categories.delete_by_name(name) == 0:
             return {'message': 'Category not found'}, 404
-        else:
-            categories = [cat for cat in self.categories_data if cat["name"] != category_to_remove]
-            self.categories_data = categories
-            self.db.remove_category(category_name)
-
-            return {'message': 'Category removed successfully'}, 200
+        return {'message': 'Category removed successfully'}, 200

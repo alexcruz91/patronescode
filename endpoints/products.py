@@ -1,48 +1,44 @@
 from flask import request
 from flask_restful import Resource, reqparse
 
+from repositories import ProductRepository
 from utils.auth_decorators import token_required
-from utils.database_connection import DatabaseConnection
+
+# El parser se define una sola vez (antes se reconstruía en cada petición).
+product_parser = reqparse.RequestParser()
+product_parser.add_argument('name', type=str, required=True, help='Name of the product')
+product_parser.add_argument('category', type=str, required=True, help='Category of the product')
+product_parser.add_argument('price', type=float, required=True, help='Price of the product')
 
 
 class ProductsResource(Resource):
-    # Decorator: todos los métodos (GET y también POST, que antes estaba
-    # desprotegido) exigen un token válido.
-    method_decorators = [token_required]
+    method_decorators = [token_required]          # Decorator (versión 2)
 
-    def __init__(self):
-        self.db = DatabaseConnection.get_instance()
-        self.products = self.db.get_products()
+    def __init__(self, repository=None):
+        self.products = repository or ProductRepository()   # Repository (versión 3)
 
     def get(self, product_id=None):
-        category_filter = request.args.get('category')
-
-        if category_filter:
-            filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products
-
         if product_id is not None:
-            product = next((p for p in self.products if p['id'] == product_id), None)
-            if product is not None:
-                return product
-            else:
+            product = self.products.find_by_id(product_id)
+            if product is None:
                 return {'message': 'Product not found'}, 404
+            return product, 200
 
-        return self.products
+        category_filter = request.args.get('category')
+        if category_filter:
+            return self.products.find_by_category(category_filter), 200
+
+        return self.products.list_all(), 200
 
     def post(self):
-        parser = reqparse.RequestParser()
-        parser.add_argument('name', type=str, required=True, help='Name of the product')
-        parser.add_argument('category', type=str, required=True, help='Category of the product')
-        parser.add_argument('price', type=float, required=True, help='Price of the product')
+        args = product_parser.parse_args()
+        name = (args['name'] or '').strip()
+        category = (args['category'] or '').strip()
 
-        args = parser.parse_args()
-        new_product = {
-            'id': len(self.products) + 1,
-            'name': args['name'],
-            'category': args['category'],
-            'price': args['price']
-        }
+        if not name or not category:
+            return {'message': 'Name and category are required'}, 400
+        if args['price'] < 0:
+            return {'message': 'Price must be greater than or equal to 0'}, 400
 
-        self.db.add_product(new_product)
-        return {'mensaje': 'Product added', 'product': new_product}, 201
+        new_product = self.products.create(name, category, args['price'])
+        return {'message': 'Product added', 'product': new_product}, 201
