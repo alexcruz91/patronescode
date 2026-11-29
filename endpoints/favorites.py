@@ -9,8 +9,9 @@ def is_valid_token(token):
 
 class FavoritesResource(Resource):
     def __init__(self):
-        self.db = DatabaseConnection('favorites.json')
-        self.db.connect()
+        # Singleton: misma instancia y mismo archivo (db.json) que el resto.
+        # Antes apuntaba a 'favorites.json', que no existe.
+        self.db = DatabaseConnection.get_instance()
 
         self.favorites = self.db.get_favorites()
 
@@ -43,7 +44,6 @@ class FavoritesResource(Resource):
             'product_id': args['product_id']
         }
 
-        self.favorites.append(new_favorite)
         self.db.add_favorite(new_favorite)
         return {'message': 'Product added to favorites', 'favorite': new_favorite}, 201
 
@@ -64,8 +64,6 @@ class FavoritesResource(Resource):
         product_id = args['product_id']
 
         # Encuentra y elimina el producto de favoritos
-        self.favorites = [favorite for favorite in self.favorites
-                          if not (favorite['user_id'] == user_id and favorite['product_id'] == product_id)]
-        self.db.save_favorites(self.favorites)
+        self.db.remove_favorite(user_id, product_id)
 
         return {'message': 'Product removed from favorites'}, 200

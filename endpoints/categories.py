@@ -9,8 +9,8 @@ def is_valid_token(token):
 class CategoriesResource(Resource):
     def __init__(self):
 
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
+        # Singleton: siempre la misma instancia compartida
+        self.db = DatabaseConnection.get_instance()
 
         self.categories_data = self.db.get_categories()
         self.parser = reqparse.RequestParser()
@@ -55,9 +55,6 @@ class CategoriesResource(Resource):
                 'name': new_category_name
         }
 
-        categories.append(new_category)
-        self.categories_data = categories
-        
         self.db.add_category(new_category)
 
         return {'message': 'Category added successfully'}, 201

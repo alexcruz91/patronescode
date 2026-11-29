@@ -9,8 +9,8 @@ def is_valid_token(token):
 class ProductsResource(Resource):
     def __init__(self):
        
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
+        # Singleton: siempre la misma instancia compartida
+        self.db = DatabaseConnection.get_instance()
 
         self.products = self.db.get_products()
         self.parser = reqparse.RequestParser()
@@ -54,7 +54,6 @@ class ProductsResource(Resource):
             'price': args['price']
         }
 
-        self.products.append(new_product)
         self.db.add_product(new_product)
         return {'mensaje': 'Product added', 'product': new_product}, 201
 
