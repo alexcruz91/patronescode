@@ -1,0 +1,23 @@
+sequenceDiagram
+actor Client
+participant Auth as token_required
+participant Resource as ProductSearchResource
+participant Service as ProductSearchService
+participant Repo as ProductRepository
+Client->>Auth: GET /products/search
+alt token inválido
+Auth-->>Client: 401
+else token válido
+Auth->>Resource: ejecutar GET
+Resource->>Service: search(criterios)
+alt criterios inválidos
+Service-->>Resource: ValueError
+Resource-->>Client: 400
+else criterios válidos
+Service->>Repo: list_all()
+Repo-->>Service: productos
+Service->>Service: filtrar, ordenar y paginar
+Service-->>Resource: resultado
+Resource-->>Client: 200 JSON
+end
+end
