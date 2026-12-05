@@ -1,0 +1,14 @@
+classDiagram
+class FilterStrategy {
+  <<interface>>
+  +matches(product) bool
+}
+FilterStrategy <|-- NameFilter
+FilterStrategy <|-- CategoryFilter
+FilterStrategy <|-- PriceRangeFilter
+ProductSearchResource --> ProductSearchService
+ProductSearchService --> FilterStrategy
+ProductSearchService --> ProductRepository
+BaseRepository <|-- ProductRepository
+BaseRepository --> DatabaseConnection
+ProductSearchResource ..> token_required
