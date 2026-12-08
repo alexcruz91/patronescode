@@ -1,0 +1,13 @@
+ID,Escenario,Esperado,Estado
+01,Nombre,Coincidencias,Pendiente de ejecución en equipo
+02,Categoría,Coincidencias,Pendiente de ejecución en equipo
+03,Precio,Límites inclusivos,Pendiente de ejecución en equipo
+04,Combinación,Intersección,Pendiente de ejecución en equipo
+05,Orden,Precio descendente,Pendiente de ejecución en equipo
+06,Página,Segmento correcto,Pendiente de ejecución en equipo
+07,Sin coincidencias,200 lista vacía,Pendiente de ejecución en equipo
+08,Parámetros inválidos,400,Pendiente de ejecución en equipo
+09,Sin token,401,Pendiente de ejecución en equipo
+10,Token inválido,401,Pendiente de ejecución en equipo
+11,Consulta combinada real,200 y datos intactos,Pendiente de ejecución en equipo
+12,Regresión,33 pruebas previas,Pendiente de ejecución en equipo
