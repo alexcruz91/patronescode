@@ -1,0 +1,13 @@
+ID,Escenario,Esperado,Estado
+01,Nombre,Coincidencias,Aprobado
+02,Categoría,Coincidencias,Aprobado
+03,Precio,Límites inclusivos,Aprobado
+04,Combinación,Intersección,Aprobado
+05,Orden,Precio descendente,Aprobado
+06,Página,Segmento correcto,Aprobado
+07,Sin coincidencias,200 lista vacía,Aprobado
+08,Parámetros inválidos,400,Aprobado
+09,Sin token,401,Aprobado
+10,Token inválido,401,Aprobado
+11,Consulta combinada real,200 y datos intactos,Aprobado
+12,Regresión,33 pruebas previas,Aprobado
